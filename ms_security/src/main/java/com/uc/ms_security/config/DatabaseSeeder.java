@@ -206,6 +206,8 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/aficionados/me", "Aficionado"),
             new PermissionSeed("GET", "/aficionados/me/equipos-disponibles", "Aficionado"),
             new PermissionSeed("POST", "/aficionados/me/equipos", "Aficionado"),
+            new PermissionSeed("POST", "/aficionados/me/vinculacion/solicitudes", "Aficionado"),
+            new PermissionSeed("POST", "/aficionados/me/vinculacion/confirmaciones", "Aficionado"),
             new PermissionSeed("DELETE", "/aficionados/me/equipos/{id}", "Aficionado"),
             new PermissionSeed("GET", "/aficionados/me/metodos-pago", "Aficionado"),
             new PermissionSeed("POST", "/aficionados/me/metodos-pago", "Aficionado"),
