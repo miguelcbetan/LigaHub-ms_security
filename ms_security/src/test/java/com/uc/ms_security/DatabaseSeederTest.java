@@ -185,6 +185,19 @@ class DatabaseSeederTest extends AbstractAuthTest {
             "POST /aficionados/me/apuestas"
     };
 
+    /** HU-GH-01: elegir perfil, completar el de jugador y chatear. */
+    private static final String[] PERMISOS_PERFIL_CHAT = {
+            "GET /perfiles/me",
+            "GET /jugadores/me",
+            "POST /jugadores/me",
+            "GET /chat/conversaciones",
+            "POST /chat/conversaciones",
+            "GET /chat/conversaciones/{id}/mensajes",
+            "POST /chat/conversaciones/{id}/mensajes",
+            "POST /api/internal/users/lookup",
+            "POST /api/internal/users/status"
+    };
+
     @Autowired
     @Qualifier("seedDatabase")
     private CommandLineRunner seedDatabase;
@@ -324,6 +337,18 @@ class DatabaseSeederTest extends AbstractAuthTest {
         assertThat(permisosDe("ADMINISTRADOR DEPORTIVO")).contains(PERMISOS_BOLETOS_APUESTAS);
         assertThat(permisosDe("USUARIO INICIAL")).doesNotContain(PERMISOS_BOLETOS_APUESTAS);
         assertThat(permisosDe("ADMIN")).doesNotContain(PERMISOS_BOLETOS_APUESTAS);
+    }
+
+    @Test
+    void soloUsuarioInicialEligePerfilYChatea() throws Exception {
+        seedDatabase.run();
+        seedDatabase.run();
+
+        assertThat(permisosDe("USUARIO INICIAL")).contains(PERMISOS_PERFIL_CHAT);
+        assertThat(permisosDe("ADMIN")).doesNotContainAnyElementsOf(Set.of(PERMISOS_PERFIL_CHAT));
+        assertThat(permisosDe("ADMINISTRADOR DEPORTIVO"))
+                .doesNotContainAnyElementsOf(Set.of(PERMISOS_PERFIL_CHAT));
+        assertThat(permisosDe("CONSULTOR")).doesNotContainAnyElementsOf(Set.of(PERMISOS_PERFIL_CHAT));
     }
 
     private Set<String> permisosDe(String rol) {

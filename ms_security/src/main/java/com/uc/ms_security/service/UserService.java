@@ -131,6 +131,37 @@ public class UserService {
             ));
     }
 
+    /**
+     * HU-GH-01: contacto de una cuenta activa por correo, sin distinguir
+     * mayúsculas. Mismo 404 si no existe o está inactiva, para no revelar
+     * el estado de la cuenta.
+     */
+    public UserContactResponseDTO findActiveContactByEmail(String email) {
+        String normalized = email == null ? "" : email.trim();
+        return userRepository.findByEmailIgnoreCase(normalized)
+                .filter(User::isActive)
+                .map(user -> new UserContactResponseDTO(
+                        user.getId(), user.getName(), user.getEmail()))
+                .orElseThrow(() -> new ApplicationException(
+                        ErrorCase.NOT_FOUND,
+                        "Usuario no encontrado"));
+    }
+
+    /**
+     * HU-GH-01 (CA-18): estado de cada cuenta pedida, en el mismo orden y sin
+     * repetidos. Las cuentas eliminadas se informan como inactivas.
+     */
+    public List<UserStatusResponseDTO> findAccountStatuses(List<Long> ids) {
+        List<Long> unicos = ids.stream().distinct().toList();
+        java.util.Map<Long, Boolean> activos = new java.util.HashMap<>();
+        for (User user : userRepository.findAllById(unicos)) {
+            activos.put(user.getId(), user.isActive());
+        }
+        return unicos.stream()
+                .map(id -> new UserStatusResponseDTO(id, activos.getOrDefault(id, false)))
+                .toList();
+    }
+
     public UserResponseDTO findById(Long id) {
         User user = findUser(id);
         return userMapper.toResponseDTO(user);

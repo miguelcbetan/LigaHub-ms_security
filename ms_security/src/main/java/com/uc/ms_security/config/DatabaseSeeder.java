@@ -220,6 +220,23 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/aficionados/me/apuestas", "Aficionado")
     };
 
+    /**
+     * HU-GH-01: elegir perfil (hincha o jugador), completar el perfil de jugador
+     * y chatear con otros hinchas o jugadores. Solo USUARIO INICIAL (decisión D-5).
+     */
+    private static final PermissionSeed[] PERFIL_CHAT_PERMISSIONS = {
+            new PermissionSeed("GET", "/perfiles/me", "Perfil"),
+            new PermissionSeed("GET", "/jugadores/me", "Jugador"),
+            new PermissionSeed("POST", "/jugadores/me", "Jugador"),
+            new PermissionSeed("GET", "/chat/conversaciones", "Chat"),
+            new PermissionSeed("POST", "/chat/conversaciones", "Chat"),
+            new PermissionSeed("GET", "/chat/conversaciones/{id}/mensajes", "Chat"),
+            new PermissionSeed("POST", "/chat/conversaciones/{id}/mensajes", "Chat"),
+            new PermissionSeed("POST", "/api/internal/users/lookup", "User"),
+            // CA-18: saber si el destinatario de una conversación sigue disponible.
+            new PermissionSeed("POST", "/api/internal/users/status", "User")
+    };
+
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
@@ -267,6 +284,10 @@ public class DatabaseSeeder {
                     new PermissionSeed("PUT", "/api/profile/me", "Profile")));
 
             for (PermissionSeed seed : AFICIONADO_PERMISSIONS) {
+                assignPermission(initialRole, findOrCreatePermission(seed));
+            }
+
+            for (PermissionSeed seed : PERFIL_CHAT_PERMISSIONS) {
                 assignPermission(initialRole, findOrCreatePermission(seed));
             }
         };

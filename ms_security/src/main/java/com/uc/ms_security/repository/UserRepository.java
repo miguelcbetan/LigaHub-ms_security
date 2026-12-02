@@ -14,6 +14,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
         Optional<User> findByEmail(String email);
 
+    /** HU-GH-01: búsqueda del destinatario del chat sin distinguir mayúsculas. */
+    Optional<User> findByEmailIgnoreCase(String email);
+
     @EntityGraph(attributePaths = {"profile"})
     Optional<User> findWithProfileById(
             Long id
