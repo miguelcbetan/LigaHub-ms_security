@@ -218,6 +218,8 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/aficionados/me/partidos-disponibles", "Aficionado"),
             new PermissionSeed("GET", "/aficionados/me/boletas", "Aficionado"),
             new PermissionSeed("POST", "/aficionados/me/boletas", "Aficionado"),
+            // HU-GE-04: estado del pago de la boleta en ePayco.
+            new PermissionSeed("GET", "/aficionados/me/pagos/{id}", "Aficionado"),
             new PermissionSeed("GET", "/aficionados/me/apuestas", "Aficionado"),
             new PermissionSeed("POST", "/aficionados/me/apuestas", "Aficionado")
     };

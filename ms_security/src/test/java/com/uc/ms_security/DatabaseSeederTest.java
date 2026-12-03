@@ -183,6 +183,7 @@ class DatabaseSeederTest extends AbstractAuthTest {
             "GET /aficionados/me/partidos-disponibles",
             "GET /aficionados/me/boletas",
             "POST /aficionados/me/boletas",
+            "GET /aficionados/me/pagos/{id}",
             "GET /aficionados/me/apuestas",
             "POST /aficionados/me/apuestas"
     };
