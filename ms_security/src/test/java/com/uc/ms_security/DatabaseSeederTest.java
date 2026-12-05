@@ -149,11 +149,19 @@ class DatabaseSeederTest extends AbstractAuthTest {
             "GET /metodos-pago-aficionado/{id}",
             "PATCH /metodos-pago-aficionado/{id}",
             "DELETE /metodos-pago-aficionado/{id}",
-            "GET /metodos-pago",
             "GET /aficionados"
     };
 
-    /** HU-C: gestión de boletos y liquidación de apuestas. */
+    /** HU-GC-10: CRUD del catálogo de métodos de pago. */
+    private static final String[] PERMISOS_CATALOGO_METODOS_PAGO = {
+            "GET /metodos-pago",
+            "POST /metodos-pago",
+            "GET /metodos-pago/{id}",
+            "PATCH /metodos-pago/{id}",
+            "DELETE /metodos-pago/{id}"
+    };
+
+    /** HU-C: gestión de boletos; HU-GC-11: consulta y apertura de apuestas. */
     private static final String[] PERMISOS_BOLETOS_APUESTAS = {
             "GET /boletas",
             "POST /boletas",
@@ -161,10 +169,10 @@ class DatabaseSeederTest extends AbstractAuthTest {
             "PATCH /boletas/{id}",
             "DELETE /boletas/{id}",
             "GET /apuestas",
-            "POST /apuestas",
             "GET /apuestas/{id}",
-            "PATCH /apuestas/{id}",
-            "DELETE /apuestas/{id}"
+            "GET /partidos/{id}/apuestas",
+            "PATCH /partidos/{id}/apuestas",
+            "POST /partidos/{id}/apuestas/liquidacion"
     };
 
     private static final String[] PERMISOS_AFICIONADO = {
@@ -184,8 +192,11 @@ class DatabaseSeederTest extends AbstractAuthTest {
             "GET /aficionados/me/boletas",
             "POST /aficionados/me/boletas",
             "GET /aficionados/me/pagos/{id}",
+            "GET /aficionados/me/partidos-apostables",
             "GET /aficionados/me/apuestas",
-            "POST /aficionados/me/apuestas"
+            "POST /aficionados/me/apuestas",
+            "DELETE /aficionados/me/apuestas/{id}",
+            "GET /aficionados/me/apuestas/resumen"
     };
 
     /** HU-GH-01: elegir perfil, completar el de jugador y chatear. */
@@ -216,7 +227,7 @@ class DatabaseSeederTest extends AbstractAuthTest {
                         PERMISOS_PLANTILLAS, PERMISOS_HABILIDADES, PERMISOS_HABILIDADES_JUGADOR,
                         PERMISOS_GRUPOS_EQUIPOS, PERMISOS_AFICIONADOS_DE_EQUIPO, PERMISOS_PARTIDOS,
                         PERMISOS_ANOTACIONES, PERMISOS_ESCENARIOS_LOCALIDADES, PERMISOS_METODOS_PAGO_ADMIN,
-                        PERMISOS_BOLETOS_APUESTAS)
+                        PERMISOS_CATALOGO_METODOS_PAGO, PERMISOS_BOLETOS_APUESTAS)
                 .flatMap(Stream::of)
                 .collect(Collectors.toSet());
 
@@ -239,6 +250,16 @@ class DatabaseSeederTest extends AbstractAuthTest {
         assertThat(permisosDe("ADMINISTRADOR DEPORTIVO")).contains(PERMISOS_ESCENARIOS_LOCALIDADES);
         assertThat(permisosDe("ADMIN")).doesNotContain(PERMISOS_ESCENARIOS_LOCALIDADES);
         assertThat(permisosDe("USUARIO INICIAL")).doesNotContain(PERMISOS_ESCENARIOS_LOCALIDADES);
+    }
+
+    @Test
+    void adminYAdministradorDeportivoGestionanElCatalogoDeMetodosDePago() throws Exception {
+        seedDatabase.run();
+
+        assertThat(permisosDe("ADMIN")).contains(PERMISOS_CATALOGO_METODOS_PAGO);
+        assertThat(permisosDe("ADMINISTRADOR DEPORTIVO")).contains(PERMISOS_CATALOGO_METODOS_PAGO);
+        assertThat(permisosDe("USUARIO INICIAL")).doesNotContain(
+                "POST /metodos-pago", "PATCH /metodos-pago/{id}", "DELETE /metodos-pago/{id}");
     }
 
     @Test

@@ -91,7 +91,13 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/fases/{id}/equipos", "Fase"),
             new PermissionSeed("POST", "/fases/{id}/equipos", "Fase"),
             new PermissionSeed("DELETE", "/fases/{id}/equipos/{id}", "Fase"),
-            new PermissionSeed("GET", "/fases/{id}/partidos", "Fase")
+            new PermissionSeed("GET", "/fases/{id}/partidos", "Fase"),
+            // HU-GC-10: catálogo de métodos de pago (CRUD).
+            new PermissionSeed("GET", "/metodos-pago", "MetodoPago"),
+            new PermissionSeed("POST", "/metodos-pago", "MetodoPago"),
+            new PermissionSeed("GET", "/metodos-pago/{id}", "MetodoPago"),
+            new PermissionSeed("PATCH", "/metodos-pago/{id}", "MetodoPago"),
+            new PermissionSeed("DELETE", "/metodos-pago/{id}", "MetodoPago")
     };
 
     private static final PermissionSeed[] SPORTS_ADMIN_PERMISSIONS = {
@@ -183,19 +189,26 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/metodos-pago-aficionado/{id}", "MetodoPagoAficionado"),
             new PermissionSeed("PATCH", "/metodos-pago-aficionado/{id}", "MetodoPagoAficionado"),
             new PermissionSeed("DELETE", "/metodos-pago-aficionado/{id}", "MetodoPagoAficionado"),
+            // HU-GC-10: catálogo de métodos de pago (CRUD).
             new PermissionSeed("GET", "/metodos-pago", "MetodoPago"),
+            new PermissionSeed("POST", "/metodos-pago", "MetodoPago"),
+            new PermissionSeed("GET", "/metodos-pago/{id}", "MetodoPago"),
+            new PermissionSeed("PATCH", "/metodos-pago/{id}", "MetodoPago"),
+            new PermissionSeed("DELETE", "/metodos-pago/{id}", "MetodoPago"),
             new PermissionSeed("GET", "/aficionados", "Aficionado"),
-            // HU-C: gestión de boletos y liquidación de apuestas.
+            // HU-C: gestión de boletos.
             new PermissionSeed("GET", "/boletas", "Boleta"),
             new PermissionSeed("POST", "/boletas", "Boleta"),
             new PermissionSeed("GET", "/boletas/{id}", "Boleta"),
             new PermissionSeed("PATCH", "/boletas/{id}", "Boleta"),
             new PermissionSeed("DELETE", "/boletas/{id}", "Boleta"),
+            // HU-GC-11: consulta de apuestas (no se crean, editan ni borran a mano),
+            // apertura de apuestas por partido con sus cuotas y reintento de liquidación.
             new PermissionSeed("GET", "/apuestas", "Apuesta"),
-            new PermissionSeed("POST", "/apuestas", "Apuesta"),
             new PermissionSeed("GET", "/apuestas/{id}", "Apuesta"),
-            new PermissionSeed("PATCH", "/apuestas/{id}", "Apuesta"),
-            new PermissionSeed("DELETE", "/apuestas/{id}", "Apuesta"),
+            new PermissionSeed("GET", "/partidos/{id}/apuestas", "Apuesta"),
+            new PermissionSeed("PATCH", "/partidos/{id}/apuestas", "Apuesta"),
+            new PermissionSeed("POST", "/partidos/{id}/apuestas/liquidacion", "Apuesta"),
             new PermissionSeed("GET", "/api/users", "User"),
             new PermissionSeed("GET", "/api/users/{id}", "User")
     };
@@ -220,8 +233,12 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/aficionados/me/boletas", "Aficionado"),
             // HU-GE-04: estado del pago de la boleta en ePayco.
             new PermissionSeed("GET", "/aficionados/me/pagos/{id}", "Aficionado"),
+            // HU-GC-11: apostar, consultar, cancelar y ver el resumen de sus apuestas.
+            new PermissionSeed("GET", "/aficionados/me/partidos-apostables", "Aficionado"),
             new PermissionSeed("GET", "/aficionados/me/apuestas", "Aficionado"),
-            new PermissionSeed("POST", "/aficionados/me/apuestas", "Aficionado")
+            new PermissionSeed("POST", "/aficionados/me/apuestas", "Aficionado"),
+            new PermissionSeed("DELETE", "/aficionados/me/apuestas/{id}", "Aficionado"),
+            new PermissionSeed("GET", "/aficionados/me/apuestas/resumen", "Aficionado")
     };
 
     /**
