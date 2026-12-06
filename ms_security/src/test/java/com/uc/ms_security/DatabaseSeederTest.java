@@ -52,6 +52,8 @@ class DatabaseSeederTest extends AbstractAuthTest {
             "POST /escenarios-torneo",
             "GET /escenarios-torneo/reports/torneo/{torneoId}/count",
             "GET /escenarios-torneo",
+            "GET /escenarios-torneo/torneo/{id}",
+            "GET /escenarios-torneo/escenario/{id}",
             "GET /escenarios-torneo/{id}",
             "PATCH /escenarios-torneo/{id}",
             "DELETE /escenarios-torneo/{id}"
@@ -212,6 +214,18 @@ class DatabaseSeederTest extends AbstractAuthTest {
             "POST /api/internal/users/status"
     };
 
+    private static final String[] PERMISOS_SEGUIMIENTO_LECTURA = {
+            "GET /posiciones-espaciales",
+            "GET /posiciones-espaciales/partido/{id}",
+            "GET /posiciones-espaciales/partido/{id}/seguimiento"
+    };
+
+    private static final String[] PERMISOS_SEGUIMIENTO_ADMIN = {
+            "POST /posiciones-espaciales/partido/{id}/seguimiento",
+            "DELETE /posiciones-espaciales/partido/{id}/seguimiento",
+            "POST /posiciones-espaciales"
+    };
+
     @Autowired
     @Qualifier("seedDatabase")
     private CommandLineRunner seedDatabase;
@@ -227,12 +241,40 @@ class DatabaseSeederTest extends AbstractAuthTest {
                         PERMISOS_PLANTILLAS, PERMISOS_HABILIDADES, PERMISOS_HABILIDADES_JUGADOR,
                         PERMISOS_GRUPOS_EQUIPOS, PERMISOS_AFICIONADOS_DE_EQUIPO, PERMISOS_PARTIDOS,
                         PERMISOS_ANOTACIONES, PERMISOS_ESCENARIOS_LOCALIDADES, PERMISOS_METODOS_PAGO_ADMIN,
-                        PERMISOS_CATALOGO_METODOS_PAGO, PERMISOS_BOLETOS_APUESTAS)
+                        PERMISOS_CATALOGO_METODOS_PAGO, PERMISOS_BOLETOS_APUESTAS,
+                        PERMISOS_SEGUIMIENTO_LECTURA, PERMISOS_SEGUIMIENTO_ADMIN)
                 .flatMap(Stream::of)
                 .collect(Collectors.toSet());
 
         assertThat(permisosDe("ADMINISTRADOR DEPORTIVO")).isEqualTo(esperados);
         assertThat(rolePermissionRepository.findAllByRoleId(role.getId())).hasSize(esperados.size());
+    }
+
+    @Test
+    void seguimientoEspacialAsignaLecturaATodosLosRolesQueConsultanPartidos() throws Exception {
+        seedDatabase.run();
+
+        assertThat(permisosDe("ADMINISTRADOR DEPORTIVO"))
+                .contains(PERMISOS_SEGUIMIENTO_LECTURA);
+        assertThat(permisosDe("ADMIN")).contains(PERMISOS_SEGUIMIENTO_LECTURA);
+        assertThat(permisosDe("USUARIO INICIAL")).contains(PERMISOS_SEGUIMIENTO_LECTURA);
+        assertThat(permisosDe("CONSULTOR"))
+                .doesNotContainAnyElementsOf(Set.of(PERMISOS_SEGUIMIENTO_LECTURA));
+    }
+
+    @Test
+    void soloAdministradorDeportivoPuedeIniciarDetenerOPublicarSeguimientoEspacial()
+            throws Exception {
+        seedDatabase.run();
+
+        assertThat(permisosDe("ADMINISTRADOR DEPORTIVO"))
+                .contains(PERMISOS_SEGUIMIENTO_ADMIN);
+        assertThat(permisosDe("ADMIN"))
+                .doesNotContainAnyElementsOf(Set.of(PERMISOS_SEGUIMIENTO_ADMIN));
+        assertThat(permisosDe("USUARIO INICIAL"))
+                .doesNotContainAnyElementsOf(Set.of(PERMISOS_SEGUIMIENTO_ADMIN));
+        assertThat(permisosDe("CONSULTOR"))
+                .doesNotContainAnyElementsOf(Set.of(PERMISOS_SEGUIMIENTO_ADMIN));
     }
 
     @Test
@@ -268,6 +310,22 @@ class DatabaseSeederTest extends AbstractAuthTest {
 
         assertThat(permisosDe("ADMIN")).contains(PERMISOS_DEPORTES);
         assertThat(permisosDe("ADMINISTRADOR DEPORTIVO")).contains(PERMISOS_DEPORTES);
+    }
+
+    @Test
+    void adminYAdministradorDeportivoPuedenConsultarAsignacionesPorTorneoYEscenario()
+            throws Exception {
+        seedDatabase.run();
+
+        assertThat(permisosDe("ADMIN")).contains(
+                "GET /escenarios-torneo/torneo/{id}",
+                "GET /escenarios-torneo/escenario/{id}");
+        assertThat(permisosDe("ADMINISTRADOR DEPORTIVO")).contains(
+                "GET /escenarios-torneo/torneo/{id}",
+                "GET /escenarios-torneo/escenario/{id}");
+        assertThat(permisosDe("USUARIO INICIAL")).doesNotContain(
+                "GET /escenarios-torneo/torneo/{id}",
+                "GET /escenarios-torneo/escenario/{id}");
     }
 
     @Test

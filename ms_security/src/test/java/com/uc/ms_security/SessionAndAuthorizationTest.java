@@ -5,6 +5,8 @@ import com.uc.ms_security.entity.Session;
 import com.uc.ms_security.entity.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -25,6 +27,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 class SessionAndAuthorizationTest extends AbstractAuthTest {
 
     @Autowired private JwtEncoder jwtEncoder;
+    @Autowired
+    @Qualifier("seedDatabase")
+    private CommandLineRunner seedDatabase;
 
     @Test
     void sessionHasIdentifierAndExpirationAndAuthorizesMe() throws Exception { // 19, 20
@@ -164,6 +169,93 @@ class SessionAndAuthorizationTest extends AbstractAuthTest {
     }
 
     @Test
+    void spatialTrackingPermissionsAreAuthorizedByRoleAndNormalizeMatchUuid()
+            throws Exception {
+        seedDatabase.run();
+
+        User sportsAdmin = localUser("deportivo@liga.test", true, false);
+        assign(sportsAdmin, role("ADMINISTRADOR DEPORTIVO"));
+        User admin = localUser("admin-lector@liga.test", true, false);
+        assign(admin, role("ADMIN"));
+        User fan = localUser("hincha@liga.test", true, false);
+        assign(fan, role(INITIAL_ROLE));
+        User consultant = localUser("consultor@liga.test", true, false);
+        assign(consultant, role("CONSULTOR"));
+
+        String sportsAdminToken = loginToken("deportivo@liga.test");
+        String adminToken = loginToken("admin-lector@liga.test");
+        String fanToken = loginToken("hincha@liga.test");
+        String consultantToken = loginToken("consultor@liga.test");
+        String partidoId = "550e8400-e29b-41d4-a716-446655440213";
+
+        List<PermissionCheck> reads = List.of(
+                new PermissionCheck("GET", "/posiciones-espaciales"),
+                new PermissionCheck("GET", "/posiciones-espaciales/partido/" + partidoId),
+                new PermissionCheck(
+                        "GET",
+                        "/posiciones-espaciales/partido/" + partidoId + "/seguimiento"));
+        for (String token : List.of(sportsAdminToken, adminToken, fanToken)) {
+            for (PermissionCheck permission : reads) {
+                assertThat(validatePermission(token, permission))
+                        .as("%s %s", permission.method(), permission.url())
+                        .isTrue();
+            }
+        }
+        for (PermissionCheck permission : reads) {
+            assertThat(validatePermission(consultantToken, permission)).isFalse();
+        }
+
+        List<PermissionCheck> writes = List.of(
+                new PermissionCheck(
+                        "POST",
+                        "/posiciones-espaciales/partido/" + partidoId + "/seguimiento"),
+                new PermissionCheck(
+                        "DELETE",
+                        "/posiciones-espaciales/partido/" + partidoId + "/seguimiento"),
+                new PermissionCheck("POST", "/posiciones-espaciales"));
+        for (PermissionCheck permission : writes) {
+            assertThat(validatePermission(sportsAdminToken, permission))
+                    .as("%s %s", permission.method(), permission.url())
+                    .isTrue();
+            assertThat(validatePermission(adminToken, permission)).isFalse();
+            assertThat(validatePermission(fanToken, permission)).isFalse();
+            assertThat(validatePermission(consultantToken, permission)).isFalse();
+        }
+    }
+
+    @Test
+    void scenarioAssignmentsCanBeReadByTournamentOrScenarioWithUuidPathParameter()
+            throws Exception {
+        seedDatabase.run();
+
+        User admin = localUser("admin-escenarios@liga.test", true, false);
+        assign(admin, role("ADMIN"));
+        User sportsAdmin = localUser("deportivo-escenarios@liga.test", true, false);
+        assign(sportsAdmin, role("ADMINISTRADOR DEPORTIVO"));
+        User fan = localUser("hincha-escenarios@liga.test", true, false);
+        assign(fan, role(INITIAL_ROLE));
+
+        String adminToken = loginToken("admin-escenarios@liga.test");
+        String sportsAdminToken = loginToken("deportivo-escenarios@liga.test");
+        String fanToken = loginToken("hincha-escenarios@liga.test");
+        String uuid = "550e8400-e29b-41d4-a716-446655440213";
+        List<PermissionCheck> reads = List.of(
+                new PermissionCheck("GET", "/escenarios-torneo/torneo/" + uuid),
+                new PermissionCheck("GET", "/escenarios-torneo/escenario/" + uuid));
+
+        for (String token : List.of(adminToken, sportsAdminToken)) {
+            for (PermissionCheck permission : reads) {
+                assertThat(validatePermission(token, permission))
+                        .as("%s %s", permission.method(), permission.url())
+                        .isTrue();
+            }
+        }
+        for (PermissionCheck permission : reads) {
+            assertThat(validatePermission(fanToken, permission)).isFalse();
+        }
+    }
+
+    @Test
     void selfRegistrationDoesNotGrantPrivileges() throws Exception { // 25, 26
         role(INITIAL_ROLE);
         MvcResult registered = json(post("/api/users"),
@@ -186,5 +278,20 @@ class SessionAndAuthorizationTest extends AbstractAuthTest {
         userRepository.save(user);
 
         assertThat(getWith("/api/auth/me", token).getResponse().getStatus()).isEqualTo(401);
+    }
+
+    private boolean validatePermission(String token, PermissionCheck permission)
+            throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/internal/security/permissions-validation")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"url\":\"%s\",\"method\":\"%s\"}"
+                                .formatted(permission.url(), permission.method())))
+                .andReturn();
+        assertThat(result.getResponse().getStatus()).isEqualTo(200);
+        return Boolean.parseBoolean(field(result, "$.allowed"));
+    }
+
+    private record PermissionCheck(String method, String url) {
     }
 }

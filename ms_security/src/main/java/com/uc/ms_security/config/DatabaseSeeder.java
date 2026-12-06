@@ -79,6 +79,8 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/escenarios-torneo", "EscenarioTorneo"),
             new PermissionSeed("GET", "/escenarios-torneo/reports/torneo/{torneoId}/count", "EscenarioTorneo"),
             new PermissionSeed("GET", "/escenarios-torneo", "EscenarioTorneo"),
+            new PermissionSeed("GET", "/escenarios-torneo/torneo/{id}", "EscenarioTorneo"),
+            new PermissionSeed("GET", "/escenarios-torneo/escenario/{id}", "EscenarioTorneo"),
             new PermissionSeed("GET", "/escenarios-torneo/{id}", "EscenarioTorneo"),
             new PermissionSeed("PATCH", "/escenarios-torneo/{id}", "EscenarioTorneo"),
             new PermissionSeed("DELETE", "/escenarios-torneo/{id}", "EscenarioTorneo"),
@@ -122,6 +124,8 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/escenarios-torneo", "EscenarioTorneo"),
             new PermissionSeed("GET", "/escenarios-torneo/reports/torneo/{torneoId}/count", "EscenarioTorneo"),
             new PermissionSeed("GET", "/escenarios-torneo", "EscenarioTorneo"),
+            new PermissionSeed("GET", "/escenarios-torneo/torneo/{id}", "EscenarioTorneo"),
+            new PermissionSeed("GET", "/escenarios-torneo/escenario/{id}", "EscenarioTorneo"),
             new PermissionSeed("GET", "/escenarios-torneo/{id}", "EscenarioTorneo"),
             new PermissionSeed("PATCH", "/escenarios-torneo/{id}", "EscenarioTorneo"),
             new PermissionSeed("DELETE", "/escenarios-torneo/{id}", "EscenarioTorneo"),
@@ -258,6 +262,18 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/api/internal/users/status", "User")
     };
 
+    private static final PermissionSeed[] SPATIAL_TRACKING_READ_PERMISSIONS = {
+            new PermissionSeed("GET", "/posiciones-espaciales", "PosicionEspacial"),
+            new PermissionSeed("GET", "/posiciones-espaciales/partido/{id}", "PosicionEspacial"),
+            new PermissionSeed("GET", "/posiciones-espaciales/partido/{id}/seguimiento", "PosicionEspacial")
+    };
+
+    private static final PermissionSeed[] SPATIAL_TRACKING_ADMIN_PERMISSIONS = {
+            new PermissionSeed("POST", "/posiciones-espaciales/partido/{id}/seguimiento", "PosicionEspacial"),
+            new PermissionSeed("DELETE", "/posiciones-espaciales/partido/{id}/seguimiento", "PosicionEspacial"),
+            new PermissionSeed("POST", "/posiciones-espaciales", "PosicionEspacial")
+    };
+
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
@@ -310,6 +326,17 @@ public class DatabaseSeeder {
 
             for (PermissionSeed seed : PERFIL_CHAT_PERMISSIONS) {
                 assignPermission(initialRole, findOrCreatePermission(seed));
+            }
+
+            for (PermissionSeed seed : SPATIAL_TRACKING_READ_PERMISSIONS) {
+                Permission permission = findOrCreatePermission(seed);
+                assignPermission(adminRole, permission);
+                assignPermission(sportsAdminRole, permission);
+                assignPermission(initialRole, permission);
+            }
+
+            for (PermissionSeed seed : SPATIAL_TRACKING_ADMIN_PERMISSIONS) {
+                assignPermission(sportsAdminRole, findOrCreatePermission(seed));
             }
         };
     }
