@@ -170,6 +170,15 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/partidos/{id}", "Partido"),
             new PermissionSeed("PATCH", "/partidos/{id}", "Partido"),
             new PermissionSeed("DELETE", "/partidos/{id}", "Partido"),
+            // Gestión de pelotas y su asignación a partidos.
+            new PermissionSeed("POST", "/pelotas", "Pelota"),
+            new PermissionSeed("GET", "/pelotas", "Pelota"),
+            new PermissionSeed("GET", "/pelotas/{id}", "Pelota"),
+            new PermissionSeed("PATCH", "/pelotas/{id}", "Pelota"),
+            new PermissionSeed("DELETE", "/pelotas/{id}", "Pelota"),
+            new PermissionSeed("GET", "/partidos/{id}/pelotas", "Partido"),
+            new PermissionSeed("POST", "/partidos/{id}/pelotas", "Partido"),
+            new PermissionSeed("DELETE", "/partidos/{id}/pelotas/{id}", "Partido"),
             // HU-GC-07: goles (anotaciones) de los partidos.
             new PermissionSeed("POST", "/anotaciones", "Anotacion"),
             new PermissionSeed("GET", "/anotaciones", "Anotacion"),
@@ -217,7 +226,10 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/api/users/{id}", "User")
     };
 
-    /** HU-GE-05: cualquier usuario registrado puede volverse aficionado y elegir sus equipos. */
+    /**
+     * HU-GE-05: cualquier usuario registrado puede volverse aficionado y elegir sus
+     * equipos.
+     */
     private static final PermissionSeed[] AFICIONADO_PERMISSIONS = {
             new PermissionSeed("GET", "/aficionados/me", "Aficionado"),
             new PermissionSeed("POST", "/aficionados/me", "Aficionado"),

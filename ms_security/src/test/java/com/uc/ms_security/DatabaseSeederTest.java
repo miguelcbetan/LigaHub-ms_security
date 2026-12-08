@@ -123,6 +123,17 @@ class DatabaseSeederTest extends AbstractAuthTest {
             "GET /escenarios"
     };
 
+    private static final String[] PERMISOS_PELOTAS = {
+            "POST /pelotas",
+            "GET /pelotas",
+            "GET /pelotas/{id}",
+            "PATCH /pelotas/{id}",
+            "DELETE /pelotas/{id}",
+            "GET /partidos/{id}/pelotas",
+            "POST /partidos/{id}/pelotas",
+            "DELETE /partidos/{id}/pelotas/{id}"
+    };
+
     /** HU-GC-07: goles (anotaciones) de los partidos. */
     private static final String[] PERMISOS_ANOTACIONES = {
             "POST /anotaciones",
@@ -240,7 +251,7 @@ class DatabaseSeederTest extends AbstractAuthTest {
                         PERMISOS_ESCENARIOS_TORNEO, PERMISOS_DEPORTES, PERMISOS_EQUIPOS, PERMISOS_JUGADORES,
                         PERMISOS_PLANTILLAS, PERMISOS_HABILIDADES, PERMISOS_HABILIDADES_JUGADOR,
                         PERMISOS_GRUPOS_EQUIPOS, PERMISOS_AFICIONADOS_DE_EQUIPO, PERMISOS_PARTIDOS,
-                        PERMISOS_ANOTACIONES, PERMISOS_ESCENARIOS_LOCALIDADES, PERMISOS_METODOS_PAGO_ADMIN,
+                        PERMISOS_PELOTAS, PERMISOS_ANOTACIONES, PERMISOS_ESCENARIOS_LOCALIDADES, PERMISOS_METODOS_PAGO_ADMIN,
                         PERMISOS_CATALOGO_METODOS_PAGO, PERMISOS_BOLETOS_APUESTAS,
                         PERMISOS_SEGUIMIENTO_LECTURA, PERMISOS_SEGUIMIENTO_ADMIN)
                 .flatMap(Stream::of)
@@ -248,6 +259,15 @@ class DatabaseSeederTest extends AbstractAuthTest {
 
         assertThat(permisosDe("ADMINISTRADOR DEPORTIVO")).isEqualTo(esperados);
         assertThat(rolePermissionRepository.findAllByRoleId(role.getId())).hasSize(esperados.size());
+    }
+
+    @Test
+    void administradorDeportivoPuedeGestionarYAsignarPelotas() throws Exception {
+        seedDatabase.run();
+
+        assertThat(permisosDe("ADMINISTRADOR DEPORTIVO")).contains(PERMISOS_PELOTAS);
+        assertThat(permisosDe("ADMIN")).doesNotContain(PERMISOS_PELOTAS);
+        assertThat(permisosDe("USUARIO INICIAL")).doesNotContain(PERMISOS_PELOTAS);
     }
 
     @Test
